@@ -55,7 +55,7 @@
   <style>
     html, body {
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
     body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
@@ -115,125 +115,135 @@
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white">
 
-  <!-- Top Notice Banner -->
-  <div class="bg-gradient-to-r from-pbes-dark via-slate-900 to-blue-950 text-white text-xs sm:text-sm py-2 px-3 sm:px-4 text-center font-medium border-b border-blue-500/20">
-    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2">
-      <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-extrabold bg-amber-500 text-slate-950 uppercase tracking-wider shrink-0">重要提示</span>
-      <span class="leading-snug">所有保齡球售價均<strong>不包鑽工</strong>，選購時可依現貨磅數加購專業鑽孔服務（+$380）及活動式拇指。</span>
+  <!-- Sticky Top Wrapper (包含重要提示 + 搜尋 + WhatsApp + 預約 + 購物車，全程固定在最頂部) -->
+  <div id="stickyTopContainer" class="sticky top-0 z-50 w-full shadow-lg shadow-slate-950/20">
+    <!-- Top Notice Banner -->
+    <div class="bg-gradient-to-r from-pbes-dark via-slate-900 to-blue-950 text-white text-xs sm:text-sm py-2 px-3 sm:px-4 text-center font-medium border-b border-blue-500/20">
+      <div class="max-w-7xl mx-auto flex items-center justify-center gap-2">
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-extrabold bg-amber-500 text-slate-950 uppercase tracking-wider shrink-0">重要提示</span>
+        <span class="leading-snug">所有保齡球售價均<strong>不包鑽工</strong>，選購時可依現貨磅數加購專業鑽孔服務（+$380）及活動式拇指。</span>
+      </div>
     </div>
+
+    <!-- Navigation Header -->
+    <header class="bg-pbes-dark/95 backdrop-blur-md border-b border-slate-800/90 text-white">
+      <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
+        <!-- Brand Identity & Live Status -->
+        <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-2 sm:gap-3 group shrink-0">
+          <div id="brandLogoContainer" class="relative w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-white p-1 flex items-center justify-center shadow-md overflow-hidden shrink-0">
+            <img
+              data-gdrive-id="1VbwSTEOmLK35IgOx9umir4iEZMhx45Qr"
+              src="https://drive.google.com/thumbnail?id=1VbwSTEOmLK35IgOx9umir4iEZMhx45Qr&sz=w300"
+              alt="PBES Logo"
+              class="w-full h-full object-contain"
+              onerror="handleSmartImgError(this)"
+            />
+            <svg viewBox="0 0 100 100" class="w-full h-full hidden fallback-graphic">
+              <defs>
+                <radialGradient id="logoBallGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#1E3A5F"/>
+                  <stop offset="65%" stop-color="#0B132B"/>
+                  <stop offset="100%" stop-color="#030712"/>
+                </radialGradient>
+                <linearGradient id="pbesTextGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#F59E0B"/>
+                  <stop offset="48%" stop-color="#EF4444"/>
+                  <stop offset="55%" stop-color="#38BDF8"/>
+                  <stop offset="100%" stop-color="#2563EB"/>
+                </linearGradient>
+              </defs>
+              <circle cx="50" cy="50" r="45" fill="url(#logoBallGrad)" stroke="#0F172A" stroke-width="4.5"/>
+              <ellipse cx="48" cy="21" rx="4.5" ry="3.5" fill="#FFFFFF" transform="rotate(-15 48 21)"/>
+              <ellipse cx="34" cy="31" rx="4.5" ry="3.8" fill="#FFFFFF" transform="rotate(-15 34 31)"/>
+              <ellipse cx="46" cy="35" rx="4.8" ry="3.8" fill="#FFFFFF" transform="rotate(-15 46 35)"/>
+              <text x="50" y="63" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="900" font-size="27" fill="url(#pbesTextGrad)" letter-spacing="-1">pbes</text>
+              <path d="M12 78 Q 48 64 84 68 Q 52 76 12 78 Z" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <span class="text-base sm:text-2xl font-black tracking-tight text-white">PBES</span>
+              <span class="hidden sm:inline-block text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-blue-600/25 text-sky-300 border border-sky-400/30">PRO SHOP</span>
+            </div>
+            <!-- Live Cloud Sync Status Indicator (Desktop) -->
+            <div id="syncStatusBadge" class="hidden sm:flex items-center gap-1.5 text-[11px] text-amber-300 font-semibold leading-tight mt-0.5 truncate">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0"></span>
+              <span class="truncate">正在連線至 PBES 雲端庫存...</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Unified Header Search Bar (Visible on Mobile & Desktop) -->
+        <div class="flex flex-1 max-w-md mx-1 sm:mx-3 min-w-0">
+          <div class="relative w-full">
+            <input
+              type="text"
+              id="desktopSearchInput"
+              oninput="handleSearch(this.value)"
+              placeholder="搜尋球款 / 球鞋 / 器材..."
+              class="w-full bg-slate-900/90 border border-slate-700 text-white placeholder-slate-400 text-xs sm:text-sm rounded-xl pl-8 sm:pl-10 pr-3 py-2 sm:py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition"
+            />
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 absolute left-2.5 sm:left-3.5 top-2.5 sm:top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right Action Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            onclick="syncFromGoogleSheet(true, true)"
+            title="立即從 Google Sheet 強制重新同步最新庫存與圖片"
+            class="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-emerald-300 hover:text-white bg-emerald-950/70 hover:bg-emerald-800/80 p-2 sm:px-3 sm:py-2.5 rounded-xl border border-emerald-700/60 transition active:scale-95"
+          >
+            <svg id="syncBtnIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            <span class="hidden lg:inline">同步庫存</span>
+          </button>
+
+          <!-- WhatsApp 立即聯絡按鈕 (連接 +852 54084120) -->
+          <a
+            href="https://wa.me/85254084120"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="WhatsApp 立即聯絡"
+            class="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 p-2 sm:px-3.5 sm:py-2.5 rounded-xl shadow-lg shadow-emerald-600/25 border border-emerald-400/30 transition active:scale-95"
+          >
+            <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
+            </svg>
+            <span class="hidden md:inline">WhatsApp 立即聯絡</span>
+          </a>
+
+          <!-- 服務預約按鈕 -->
+          <button
+            onclick="openBookingDrawer()"
+            aria-label="預約店舖服務"
+            class="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold text-slate-950 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 p-2 sm:px-3.5 sm:py-2.5 rounded-xl shadow-lg shadow-amber-500/25 transition active:scale-95"
+          >
+            <svg class="w-5 h-5 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <span class="hidden sm:inline">預約服務</span>
+          </button>
+
+          <button
+            id="headerCartBtn"
+            onclick="toggleCartDrawer(true)"
+            aria-label="開啟購物車"
+            class="relative inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 text-white font-extrabold text-xs sm:text-sm p-2 sm:px-4 sm:py-2.5 rounded-xl shadow-lg shadow-blue-600/30 transition active:scale-95"
+          >
+            <svg class="w-5 h-5 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+            </svg>
+            <span class="hidden sm:inline">購物車</span>
+            <span id="cartBadge" class="bg-amber-400 text-slate-950 text-[11px] sm:text-xs font-black px-1.5 sm:px-2 py-0.5 rounded-full min-w-[20px] sm:min-w-[22px] text-center">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
   </div>
-
-  <!-- Sticky Navigation Header -->
-  <header class="sticky top-0 z-40 bg-pbes-dark/95 backdrop-blur-md border-b border-slate-800/90 text-white shadow-lg shadow-slate-950/20">
-    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
-      <!-- Brand Identity & Live Status -->
-      <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-2 sm:gap-3 group shrink-0">
-        <div id="brandLogoContainer" class="relative w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-white p-1 flex items-center justify-center shadow-md overflow-hidden shrink-0">
-          <img
-            data-gdrive-id="1VbwSTEOmLK35IgOx9umir4iEZMhx45Qr"
-            src="https://drive.google.com/thumbnail?id=1VbwSTEOmLK35IgOx9umir4iEZMhx45Qr&sz=w300"
-            alt="PBES Logo"
-            class="w-full h-full object-contain"
-            onerror="handleSmartImgError(this)"
-          />
-          <svg viewBox="0 0 100 100" class="w-full h-full hidden fallback-graphic">
-            <defs>
-              <radialGradient id="logoBallGrad" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#1E3A5F"/>
-                <stop offset="65%" stop-color="#0B132B"/>
-                <stop offset="100%" stop-color="#030712"/>
-              </radialGradient>
-              <linearGradient id="pbesTextGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#F59E0B"/>
-                <stop offset="48%" stop-color="#EF4444"/>
-                <stop offset="55%" stop-color="#38BDF8"/>
-                <stop offset="100%" stop-color="#2563EB"/>
-              </linearGradient>
-            </defs>
-            <circle cx="50" cy="50" r="45" fill="url(#logoBallGrad)" stroke="#0F172A" stroke-width="4.5"/>
-            <ellipse cx="48" cy="21" rx="4.5" ry="3.5" fill="#FFFFFF" transform="rotate(-15 48 21)"/>
-            <ellipse cx="34" cy="31" rx="4.5" ry="3.8" fill="#FFFFFF" transform="rotate(-15 34 31)"/>
-            <ellipse cx="46" cy="35" rx="4.8" ry="3.8" fill="#FFFFFF" transform="rotate(-15 46 35)"/>
-            <text x="50" y="63" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="900" font-size="27" fill="url(#pbesTextGrad)" letter-spacing="-1">pbes</text>
-            <path d="M12 78 Q 48 64 84 68 Q 52 76 12 78 Z" fill="#FFFFFF"/>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5 sm:gap-2">
-            <span class="text-base sm:text-2xl font-black tracking-tight text-white">PBES</span>
-            <span class="hidden sm:inline-block text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-blue-600/25 text-sky-300 border border-sky-400/30">PRO SHOP</span>
-          </div>
-          <!-- Live Cloud Sync Status Indicator (Desktop) -->
-          <div id="syncStatusBadge" class="hidden sm:flex items-center gap-1.5 text-[11px] text-amber-300 font-semibold leading-tight mt-0.5 truncate">
-            <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0"></span>
-            <span class="truncate">正在連線至 PBES 雲端庫存...</span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Unified Header Search Bar (Visible on Mobile & Desktop) -->
-      <div class="flex flex-1 max-w-md mx-1 sm:mx-3 min-w-0">
-        <div class="relative w-full">
-          <input
-            type="text"
-            id="desktopSearchInput"
-            oninput="handleSearch(this.value)"
-            placeholder="搜尋球款 / 球鞋 / 器材..."
-            class="w-full bg-slate-900/90 border border-slate-700 text-white placeholder-slate-400 text-xs sm:text-sm rounded-xl pl-8 sm:pl-10 pr-3 py-2 sm:py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition"
-          />
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 absolute left-2.5 sm:left-3.5 top-2.5 sm:top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-          </svg>
-        </div>
-      </div>
-
-      <!-- Right Action Controls -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button
-          onclick="syncFromGoogleSheet(true, true)"
-          title="立即從 Google Sheet 強制重新同步最新庫存與圖片"
-          class="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-emerald-300 hover:text-white bg-emerald-950/70 hover:bg-emerald-800/80 p-2 sm:px-3 sm:py-2.5 rounded-xl border border-emerald-700/60 transition active:scale-95"
-        >
-          <svg id="syncBtnIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-          </svg>
-          <span class="hidden md:inline">同步庫存</span>
-        </button>
-
-        <button
-          onclick="scrollToDrillingSection()"
-          class="hidden xl:inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 px-3.5 py-2.5 rounded-xl border border-amber-500/30 transition"
-        >
-          <span>鑽孔及配件</span>
-        </button>
-
-        <!-- 服務預約按鈕 -->
-        <button
-          onclick="openBookingDrawer()"
-          aria-label="預約店舖服務"
-          class="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold text-slate-950 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 p-2 sm:px-3.5 sm:py-2.5 rounded-xl shadow-lg shadow-amber-500/25 transition active:scale-95"
-        >
-          <svg class="w-5 h-5 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-          </svg>
-          <span class="hidden sm:inline">預約服務</span>
-        </button>
-
-        <button
-          id="headerCartBtn"
-          onclick="toggleCartDrawer(true)"
-          aria-label="開啟購物車"
-          class="relative inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 text-white font-extrabold text-xs sm:text-sm p-2 sm:px-4 sm:py-2.5 rounded-xl shadow-lg shadow-blue-600/30 transition active:scale-95"
-        >
-          <svg class="w-5 h-5 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
-          </svg>
-          <span class="hidden sm:inline">購物車</span>
-          <span id="cartBadge" class="bg-amber-400 text-slate-950 text-[11px] sm:text-xs font-black px-1.5 sm:px-2 py-0.5 rounded-full min-w-[20px] sm:min-w-[22px] text-center">0</span>
-        </button>
-      </div>
-    </div>
-  </header>
 
   <!-- Hero Section -->
   <section class="relative bg-pbes-navy text-white overflow-hidden border-b border-slate-800">
@@ -328,8 +338,8 @@
     </div>
   </div>
 
-  <!-- Sticky Category Tabs & Multi-dimensional Filters -->
-  <section class="sticky top-16 sm:top-20 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+  <!-- Category Tabs & Multi-dimensional Filters -->
+  <section class="relative z-20 bg-white border-b border-slate-200 shadow-sm">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-3.5 space-y-2.5 sm:space-y-3">
       <!-- 4 Main Category Tabs: 全部商品 / 保齡球 / 保齡球鞋 / 保齡球器材 -->
       <div id="mainCategoryTabs" class="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-2.5 sm:overflow-x-auto no-scrollbar pb-0.5">
