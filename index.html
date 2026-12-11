@@ -756,7 +756,7 @@
             </a>
             <a href="https://www.facebook.com/people/StormRoto-Hong-Kong/61565431066219/?mibextid=wwXIfr&rdid=aOwjs713V5rZtd2X&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1FKWWJJdef%2F%3Fmibextid%3DwwXIfr" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-blue-500/50 text-slate-200 hover:text-white transition">
               <svg class="w-4 h-4 text-blue-400 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
-              <span>Facebook: <strong>Storm&amp;Roto - Hong Kong</strong></span>
+              <span>Facebook: <strong>Storm&Roto - Hong Kong</strong></span>
             </a>
           </div>
         </div>
@@ -1042,8 +1042,85 @@
               <textarea id="custNote" rows="2" placeholder="例如：右手球員，預約本週六下午 3 點到球會度手鑽孔..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
             </div>
 
+            <!-- Storm Bowling Club 球會電子現金券折抵專區 -->
             <div class="pt-1">
-              <label class="block text-xs font-bold text-slate-700 mb-2">付款方式 <span class="text-red-500">*</span></label>
+              <div class="bg-gradient-to-br from-amber-50 via-yellow-50/80 to-orange-50/70 border-2 border-amber-300/90 rounded-2xl p-4 space-y-3 shadow-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-500 text-slate-950 font-black text-xs">🎟️</span>
+                    <div>
+                      <h5 class="text-xs sm:text-sm font-black text-slate-900">Storm Bowling Club 球會現金券</h5>
+                      <p class="text-[11px] text-amber-800 font-semibold">球會會員可輸入登入帳號及密碼直接扣減現金券</p>
+                    </div>
+                  </div>
+                  <button type="button" id="couponResetBtn" onclick="resetClubCouponState()" class="hidden text-[11px] font-bold text-slate-500 hover:text-red-600 underline">
+                    登出 / 取消使用
+                  </button>
+                </div>
+
+                <!-- 登入表單 -->
+                <div id="couponLoginBox" class="space-y-2.5">
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-700 mb-1">登入帳號</label>
+                      <input
+                        type="text"
+                        id="couponLoginAccountInput"
+                        placeholder="輸入會員登入帳號"
+                        autocomplete="username"
+                        class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-700 mb-1">登入密碼</label>
+                      <input
+                        type="password"
+                        id="couponPasswordInput"
+                        placeholder="輸入登入密碼"
+                        autocomplete="current-password"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault(); verifyClubCouponMember();}"
+                        class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    id="verifyCouponBtn"
+                    onclick="verifyClubCouponMember()"
+                    class="w-full bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs py-2.5 rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5"
+                  >
+                    <span>查詢並使用球會現金券</span>
+                  </button>
+                </div>
+
+                <!-- 驗證成功後的餘額與折抵選擇面板 -->
+                <div id="couponVerifiedBox" class="hidden space-y-3 pt-1 border-t border-amber-200/80 animate-fade-up">
+                  <div class="bg-white rounded-xl p-3 border border-amber-200 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-[11px] text-slate-500 font-bold">已登入會員：<span id="couponMemberNameDisplay" class="text-slate-900 font-black">—</span></div>
+                      <div id="couponBreakdownDisplay" class="text-[11px] text-emerald-700 font-bold mt-0.5">可用面額明細載入中...</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-[10px] font-bold text-slate-500">可用現金券總額</div>
+                      <div id="couponBalanceDisplay" class="text-lg font-black text-amber-600">$0</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <label class="text-xs font-extrabold text-slate-800">選擇本次折抵金額：</label>
+                      <span id="couponSelectedHint" class="text-xs font-black text-emerald-700">目前折抵：$0</span>
+                    </div>
+                    <div id="couponAmountButtons" class="grid grid-cols-3 gap-1.5">
+                      <!-- JS 動態生成可選折抵金額按鈕 -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-1">
+              <label class="block text-xs font-bold text-slate-700 mb-2">付款方式（餘額支付） <span class="text-red-500">*</span></label>
               <div id="paymentMethodGrid" class="grid grid-cols-2 gap-2.5">
                 <button type="button" onclick="selectPaymentMethod('轉數快')" data-pay="轉數快" data-acc-key="轉數快" class="pay-btn flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-slate-900 font-extrabold text-xs transition text-left">
                   <div class="w-9 h-7 rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 overflow-hidden">
@@ -1082,8 +1159,20 @@
       </div>
 
       <div id="cartDrawerFooter" class="hidden bg-slate-50 border-t border-slate-200 p-5 shrink-0 space-y-3">
+        <!-- 現金券折抵明細列（有折抵時顯示） -->
+        <div id="cartDiscountSummaryRow" class="hidden space-y-1 pb-2 border-b border-slate-200 text-xs">
+          <div class="flex items-center justify-between text-slate-500 font-bold">
+            <span>商品原價總額</span>
+            <span id="cartOriginalTotalAmount">$0</span>
+          </div>
+          <div class="flex items-center justify-between text-emerald-700 font-extrabold">
+            <span>🎟️ Storm 球會現金券折抵</span>
+            <span id="cartCouponDiscountAmount">-$0</span>
+          </div>
+        </div>
+
         <div class="flex items-center justify-between">
-          <span class="text-sm font-bold text-slate-600">訂單總金額 (HKD)</span>
+          <span class="text-sm font-bold text-slate-600">實付應收總額 (HKD)</span>
           <span id="cartTotalAmount" class="text-2xl font-black text-slate-900">$0</span>
         </div>
         <button id="submitOrderBtn" onclick="submitOrderToGoogleSheet()" class="w-full bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-lg shadow-blue-600/25 transition active:scale-95 flex items-center justify-center gap-2">
@@ -1254,6 +1343,9 @@
     // 1. CONFIGURATION & CATALOG CONSTANTS
     // =========================================================================
     const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxUGIhQrrCN-4bY2uCbYqJXRdchrSeDGKe9PTfEepfvdDix-gdTmHqBZwhUCYdKOFsHLg/exec';
+    // Storm Bowling Club 現金券系統 Apps Script Web App 網址
+    const COUPON_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyFw5Gs2VukUe5ml0J5DEfRg1ErpP_kc7lmjC8P9ZRFTOy4RSgB45C3ctnKHFozvVNh/exec';
+
     const STORAGE_KEY_URL = 'pbes_apps_script_url_v3';
     const LOCAL_CATALOG_CACHE_KEY = 'pbes_cached_catalog_v2';
     const LOCAL_QR_CACHE_KEY = 'pbes_cached_payment_qr_v1';
@@ -1316,6 +1408,10 @@
     let selectedPaymentMethod = '轉數快';
 
     let cart = [];
+
+    // Storm Bowling Club 現金券會員狀態
+    let verifiedCouponMember = null; // { loginAccount, memberId, password, name, balance, breakdownText }
+    let selectedCouponAmount = 0;
 
     // =========================================================================
     // 3. FAST CDN-FIRST IMAGE ENGINE (NO CONGESTION, ON-DEMAND FALLBACK ONLY)
@@ -1464,7 +1560,6 @@
         qrImgEl.setAttribute('data-gdrive-id', fileId);
         if (directLink) directLink.href = `https://drive.google.com/file/d/${fileId}/view`;
 
-        // 1. Check permanent localStorage cache first for 0ms instant display
         try {
           const savedQrRaw = localStorage.getItem(LOCAL_QR_CACHE_KEY);
           if (savedQrRaw) {
@@ -1479,7 +1574,6 @@
           qrImgEl.src = imageBase64Cache.get(fileId);
           onQrImageLoaded(qrImgEl);
         } else {
-          // Immediately pre-fetch via Apps Script proxy AND try direct thumbnail in parallel
           enqueueDriveImageProxy(fileId);
           qrImgEl.src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w800`;
         }
@@ -1556,7 +1650,6 @@
         return;
       }
 
-      // Keep waiting cleanly if proxy is still fetching, otherwise show direct button
       imgEl.style.display = 'none';
       const fallbackEl = document.getElementById('qrLoadingState');
       const spinnerEl = document.getElementById('qrSpinnerIcon');
@@ -1778,7 +1871,7 @@
 
         document.querySelectorAll('[data-acc-key]').forEach(box => {
           const key = String(box.getAttribute('data-acc-key') || '').trim().toLowerCase();
-          if (key === 'payment code') return; // Handled by setPaymentQrSource above
+          if (key === 'payment code') return;
           const matchedUrl = normalizedImageLinks[key];
           if (matchedUrl) {
             const newId = extractGoogleDriveFileId(matchedUrl);
@@ -2589,7 +2682,159 @@
     }
 
     // =========================================================================
-    // 8. SHOPPING CART DRAWER, BADGE COUNTER & CHECKOUT
+    // 8. STORM BOWLING CLUB COUPON VERIFICATION & REDEMPTION
+    // =========================================================================
+    async function verifyClubCouponMember() {
+      const loginAccountInput = document.getElementById('couponLoginAccountInput');
+      const passwordInput = document.getElementById('couponPasswordInput');
+      const verifyBtn = document.getElementById('verifyCouponBtn');
+
+      const loginAccount = String(loginAccountInput.value || '').trim();
+      const password = String(passwordInput.value || '').trim();
+
+      if (!loginAccount || !password) {
+        showToast('請輸入登入帳號及登入密碼！', true);
+        return;
+      }
+
+      if (!COUPON_APPS_SCRIPT_URL || !COUPON_APPS_SCRIPT_URL.startsWith('https://')) {
+        showToast('系統尚未設定現金券伺服器網址，請先填入 COUPON_APPS_SCRIPT_URL', true);
+        return;
+      }
+
+      const origHtml = verifyBtn.innerHTML;
+      verifyBtn.disabled = true;
+      verifyBtn.innerHTML = `<span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-amber-300 border-t-transparent rounded-full"></span><span>正在驗證現金券餘額...</span>`;
+
+      try {
+        const res = await fetch(COUPON_APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'verify_coupon',
+            loginAccount: loginAccount,
+            memberId: loginAccount, // 相容舊參數名稱
+            password: password
+          })
+        });
+
+        const data = await res.json();
+        if (!data || data.status !== 'ok') {
+          throw new Error((data && data.message) || '登入帳號或密碼不正確');
+        }
+
+        const totalBalance = Number(data.balance || 0);
+        const breakdownStr = Array.isArray(data.coupons) && data.coupons.length > 0
+          ? data.coupons.map(c => `$${c.denomination} x${c.remaining}`).join(' · ')
+          : '目前無可用面額';
+
+        verifiedCouponMember = {
+          loginAccount: data.loginAccount || loginAccount,
+          memberId: data.memberId || loginAccount,
+          password: password,
+          name: data.name || loginAccount,
+          balance: totalBalance,
+          breakdownText: breakdownStr
+        };
+
+        // 若顧客姓名欄尚未填寫，自動帶入球會會員姓名
+        const custNameEl = document.getElementById('custName');
+        if (custNameEl && !custNameEl.value.trim() && data.name) {
+          custNameEl.value = data.name;
+        }
+
+        document.getElementById('couponLoginBox').classList.add('hidden');
+        document.getElementById('couponVerifiedBox').classList.remove('hidden');
+        document.getElementById('couponResetBtn').classList.remove('hidden');
+        document.getElementById('couponMemberNameDisplay').textContent = `${verifiedCouponMember.name} (${verifiedCouponMember.loginAccount})`;
+        document.getElementById('couponBreakdownDisplay').textContent = breakdownStr;
+        document.getElementById('couponBalanceDisplay').textContent = `$${totalBalance.toLocaleString()}`;
+
+        const cartRawTotal = cart.reduce((sum, item) => sum + (Number(item.unitPrice) || 0) * (Number(item.qty) || 1), 0);
+        const maxUsable = Math.floor(Math.min(totalBalance, cartRawTotal) / 100) * 100;
+        selectedCouponAmount = maxUsable;
+
+        updateCartUI();
+        showToast(`歡迎 ${verifiedCouponMember.name}！可用現金券餘額：$${totalBalance.toLocaleString()}`);
+      } catch (err) {
+        showToast(`現金券驗證失敗：${err.message}`, true);
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.innerHTML = origHtml;
+      }
+    }
+
+    function selectCouponRedeemAmount(amount) {
+      selectedCouponAmount = Number(amount) || 0;
+      updateCartUI();
+    }
+
+    function resetClubCouponState() {
+      verifiedCouponMember = null;
+      selectedCouponAmount = 0;
+      const loginBox = document.getElementById('couponLoginBox');
+      const verifiedBox = document.getElementById('couponVerifiedBox');
+      const resetBtn = document.getElementById('couponResetBtn');
+      const pwdInput = document.getElementById('couponPasswordInput');
+
+      if (loginBox) loginBox.classList.remove('hidden');
+      if (verifiedBox) verifiedBox.classList.add('hidden');
+      if (resetBtn) resetBtn.classList.add('hidden');
+      if (pwdInput) pwdInput.value = '';
+      updateCartUI();
+    }
+
+    function renderCouponAmountOptions(cartRawTotal) {
+      const btnGrid = document.getElementById('couponAmountButtons');
+      const hintEl = document.getElementById('couponSelectedHint');
+      if (!btnGrid || !verifiedCouponMember) return;
+
+      const maxUsable = Math.floor(Math.min(verifiedCouponMember.balance, cartRawTotal) / 100) * 100;
+      if (selectedCouponAmount > maxUsable) {
+        selectedCouponAmount = maxUsable;
+      }
+
+      if (hintEl) {
+        hintEl.textContent = `目前折抵：-$${selectedCouponAmount.toLocaleString()}`;
+      }
+
+      const candidateAmounts = [0];
+      [100, 200, 300, 500, 1000].forEach(val => {
+        if (val <= maxUsable && !candidateAmounts.includes(val)) {
+          candidateAmounts.push(val);
+        }
+      });
+      if (maxUsable > 0 && !candidateAmounts.includes(maxUsable)) {
+        candidateAmounts.push(maxUsable);
+      }
+      candidateAmounts.sort((a, b) => a - b);
+
+      btnGrid.innerHTML = candidateAmounts.map(amt => {
+        const isSelected = selectedCouponAmount === amt;
+        const label = amt === 0
+          ? '不使用 ($0)'
+          : (amt === maxUsable && amt > 100)
+            ? `最高折抵 $${amt}`
+            : `折抵 $${amt}`;
+
+        return `
+          <button
+            type="button"
+            onclick="selectCouponRedeemAmount(${amt})"
+            class="py-2 px-2 rounded-xl text-[11px] font-extrabold border-2 transition ${
+              isSelected
+                ? 'border-amber-600 bg-amber-500 text-slate-950 shadow-xs'
+                : 'border-amber-200 bg-white hover:bg-amber-100/60 text-slate-800'
+            }"
+          >
+            ${label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. SHOPPING CART DRAWER, BADGE COUNTER & CHECKOUT
     // =========================================================================
     function toggleCartDrawer(open) {
       const overlay = document.getElementById('cartDrawerOverlay');
@@ -2615,6 +2860,9 @@
       const formSec = document.getElementById('checkoutFormSection');
       const footerEl = document.getElementById('cartDrawerFooter');
       const totalAmountEl = document.getElementById('cartTotalAmount');
+      const discountRowEl = document.getElementById('cartDiscountSummaryRow');
+      const origTotalEl = document.getElementById('cartOriginalTotalAmount');
+      const couponDiscountEl = document.getElementById('cartCouponDiscountAmount');
 
       if (!listEl || !formSec || !footerEl) return;
 
@@ -2635,10 +2883,10 @@
       formSec.classList.remove('hidden');
       footerEl.classList.remove('hidden');
 
-      let totalAmount = 0;
+      let rawTotalAmount = 0;
       listEl.innerHTML = cart.map((item, idx) => {
         const subTotal = (Number(item.unitPrice) || 0) * (Number(item.qty) || 1);
-        totalAmount += subTotal;
+        rawTotalAmount += subTotal;
 
         const productObj = products.find(p => p.id === item.id);
         const rawImg = item.imageUrl || (productObj ? productObj.imageUrl : '');
@@ -2683,8 +2931,27 @@
         `;
       }).join('');
 
+      if (verifiedCouponMember) {
+        renderCouponAmountOptions(rawTotalAmount);
+      } else {
+        selectedCouponAmount = 0;
+      }
+
+      const appliedCoupon = Math.min(selectedCouponAmount, rawTotalAmount);
+      const finalPayable = Math.max(0, rawTotalAmount - appliedCoupon);
+
+      if (discountRowEl && origTotalEl && couponDiscountEl) {
+        if (appliedCoupon > 0) {
+          discountRowEl.classList.remove('hidden');
+          origTotalEl.textContent = `$${rawTotalAmount.toLocaleString()}`;
+          couponDiscountEl.textContent = `-$${appliedCoupon.toLocaleString()}`;
+        } else {
+          discountRowEl.classList.add('hidden');
+        }
+      }
+
       if (totalAmountEl) {
-        totalAmountEl.textContent = `$${totalAmount.toLocaleString()}`;
+        totalAmountEl.textContent = `$${finalPayable.toLocaleString()}`;
       }
     }
 
@@ -2742,41 +3009,78 @@
         return;
       }
 
-      if (!selectedPaymentMethod) {
-        showToast('請選擇付款方式！', true);
+      const rawTotal = cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+      const couponUsed = (verifiedCouponMember && selectedCouponAmount > 0)
+        ? Math.min(selectedCouponAmount, rawTotal)
+        : 0;
+      const finalPayable = Math.max(0, rawTotal - couponUsed);
+
+      if (finalPayable > 0 && !selectedPaymentMethod) {
+        showToast('請選擇餘額付款方式！', true);
         return;
       }
 
       const submitBtn = document.getElementById('submitOrderBtn');
       const originalBtnHtml = submitBtn.innerHTML;
       submitBtn.disabled = true;
-      submitBtn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span><span>正在寫入訂單並自動扣減 Google Sheet 庫存...</span>`;
 
       const orderId = `PBES-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
-      const total = cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
-
-      const payloadItems = cart.map(item => ({
-        id: item.id,
-        series: item.series,
-        name: item.name,
-        weight: item.weight,
-        qty: item.qty,
-        unitPrice: item.unitPrice,
-        addonsText: customerNote ? `${item.addonsText} [備註: ${customerNote}]` : item.addonsText,
-        isAddonOnly: Boolean(item.isAddonOnly)
-      }));
-
-      const payload = {
-        orderId,
-        customerName,
-        customerPhone,
-        paymentMethod: selectedPaymentMethod,
-        customerNote,
-        items: payloadItems,
-        total
-      };
+      let couponRedemptionId = '';
 
       try {
+        // 第一步：若有選用 Storm 球會現金券，先執行扣款核銷取得單號
+        if (couponUsed > 0 && verifiedCouponMember) {
+          submitBtn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span><span>正在核銷 Storm 球會現金券 ($${couponUsed})...</span>`;
+
+          const redeemRes = await fetch(COUPON_APPS_SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'redeem_coupon',
+              loginAccount: verifiedCouponMember.loginAccount,
+              memberId: verifiedCouponMember.memberId,
+              password: verifiedCouponMember.password,
+              amountToUse: couponUsed,
+              pbesOrderId: orderId,
+              itemSummary: cart.map(i => `${i.name} x${i.qty}`).join(', ')
+            })
+          });
+
+          const redeemJson = await redeemRes.json();
+          if (!redeemJson || redeemJson.status !== 'ok') {
+            throw new Error((redeemJson && redeemJson.message) || '球會現金券扣款失敗，請重新查詢餘額');
+          }
+          couponRedemptionId = String(redeemJson.redemptionId || '');
+        }
+
+        // 第二步：寫入 PBES 訂單並發送 Telegram 通知
+        submitBtn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span><span>正在寫入訂單並通知職員...</span>`;
+
+        const payloadItems = cart.map(item => ({
+          id: item.id,
+          series: item.series,
+          name: item.name,
+          weight: item.weight,
+          qty: item.qty,
+          unitPrice: item.unitPrice,
+          addonsText: customerNote ? `${item.addonsText} [備註: ${customerNote}]` : item.addonsText,
+          isAddonOnly: Boolean(item.isAddonOnly)
+        }));
+
+        const payload = {
+          orderId,
+          customerName,
+          customerPhone,
+          paymentMethod: finalPayable === 0 ? 'Storm 球會現金券全額支付' : selectedPaymentMethod,
+          customerNote,
+          items: payloadItems,
+          originalTotal: rawTotal,
+          total: finalPayable,
+          couponUsed: couponUsed,
+          couponMemberId: couponUsed > 0 && verifiedCouponMember ? verifiedCouponMember.loginAccount : '',
+          couponRedemptionId: couponRedemptionId
+        };
+
         const apiUrl = getAppsScriptUrl();
         const response = await fetch(apiUrl, {
           method: 'POST',
@@ -2789,8 +3093,12 @@
           throw new Error(result.message || '庫存不足或後端寫入失敗');
         }
 
-        const isFpsPayment = selectedPaymentMethod === '轉數快';
-        const isQrPayment = selectedPaymentMethod === 'Alipay' || selectedPaymentMethod === 'WeChat Pay';
+        const isFpsPayment = finalPayable > 0 && selectedPaymentMethod === '轉數快';
+        const isQrPayment = finalPayable > 0 && (selectedPaymentMethod === 'Alipay' || selectedPaymentMethod === 'WeChat Pay');
+        const displayPaymentLabel = finalPayable === 0
+          ? 'Storm 球會現金券全額支付'
+          : (couponUsed > 0 ? `${selectedPaymentMethod} + 球會現金券 ($${couponUsed})` : selectedPaymentMethod);
+
         const lines = [
           `====================================`,
           `PBES 專業保齡球及用品訂購確認收據`,
@@ -2798,14 +3106,17 @@
           `訂購時間：${new Date().toLocaleString('zh-HK', { hour12: false })}`,
           `聯絡人姓名：${customerName}`,
           `聯絡電話：${customerPhone}`,
-          `付款方式：${selectedPaymentMethod}`,
+          `付款方式：${displayPaymentLabel}`,
+          couponUsed > 0 ? `現金券折抵：-HKD $${couponUsed.toLocaleString()} (帳號: ${verifiedCouponMember.loginAccount} / 單號: ${couponRedemptionId})` : null,
           isFpsPayment ? `轉數快付款資料：(識別碼 : 100163336)(Professional Bowling E S)` : null,
           isQrPayment ? `付款提示：請掃描下方 ${selectedPaymentMethod} 收款二維碼並傳送入數截圖` : null,
           customerNote ? `顧客備註：${customerNote}` : null,
           `------------------------------------`,
           ...cart.map((i, n) => `${n + 1}. ${i.name}${i.isAddonOnly ? '' : ` [${i.weight}]`} x${i.qty}\n   ${i.addonsText} — $${(i.unitPrice * i.qty).toLocaleString()}`),
           `------------------------------------`,
-          `訂單總金額：HKD $${total.toLocaleString()}`,
+          couponUsed > 0 ? `商品原價總額：HKD $${rawTotal.toLocaleString()}` : null,
+          couponUsed > 0 ? `球會現金券折抵：-HKD $${couponUsed.toLocaleString()}` : null,
+          `實付應收總額：HKD $${finalPayable.toLocaleString()}`,
           `====================================`
         ].filter(Boolean).join('\n');
 
@@ -2845,8 +3156,9 @@
         }
 
         cart = [];
+        resetClubCouponState();
         updateCartUI();
-        showToast(`訂單 ${orderId} 已成功送出並扣減庫存！`);
+        showToast(`訂單 ${orderId} 已成功送出！`);
         await syncFromGoogleSheet(false, true);
 
       } catch (err) {
@@ -2917,7 +3229,7 @@
     }
 
     // =========================================================================
-    // 9. HELPERS
+    // 10. HELPERS
     // =========================================================================
     function scrollToDrillingSection() {
       const el = document.getElementById('drillingSection');
@@ -2954,7 +3266,6 @@
       { id: 'plug', name: '補波', duration: 30, durationLabel: '30 min', price: 'Price varies' }
     ];
 
-    // 營業時間 (0=日, 1=一, 2=二, 3=三, 4=四, 5=五, 6=六)
     const PBES_HOURS = {
       0: null,
       1: { start: 12 * 60, end: 22 * 60, label: '星期一 12:00 - 22:00' },
@@ -3249,11 +3560,10 @@
     }
 
     // =========================================================================
-    // 10. INITIALIZATION
+    // 12. INITIALIZATION
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       renderCategoryTabs();
-      // 1. Instantly load cached QR Code from localStorage if available (0ms)
       try {
         const savedQrRaw = localStorage.getItem(LOCAL_QR_CACHE_KEY);
         if (savedQrRaw) {
