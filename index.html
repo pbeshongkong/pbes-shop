@@ -764,7 +764,13 @@
 
       <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
         <p>© 2026 PBES Professional Bowling Equipment Supply. All rights reserved.</p>
-        <p>庫存數據與 PBES 雲端系統即時同步 · 所有保齡球售價均不包鑽工。</p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onclick="openPolicyModal()" class="text-sky-400 hover:text-sky-300 font-bold underline underline-offset-4 transition">
+            退換貨及退款政策
+          </button>
+          <span class="hidden sm:inline text-slate-700">|</span>
+          <p>庫存數據與 PBES 雲端系統即時同步 · 所有保齡球售價均不包鑽工。</p>
+        </div>
       </div>
     </div>
   </footer>
@@ -1020,6 +1026,20 @@
           </div>
         </div>
 
+	<!-- 訂單確認後顯示的退換貨及退款政策提示（放在付款資訊下方） -->
+        <div class="text-right px-1 pt-1">
+          <button
+            type="button"
+            onclick="openPolicyModal()"
+            class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-blue-600 underline underline-offset-4 transition"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <span>退換貨及退款政策</span>
+          </button>
+        </div>
+
         <div id="cartItemsList" class="space-y-3"></div>
 
         <div id="checkoutFormSection" class="hidden pt-4 border-t border-slate-200 space-y-4">
@@ -1175,6 +1195,13 @@
           <span class="text-sm font-bold text-slate-600">實付應收總額 (HKD)</span>
           <span id="cartTotalAmount" class="text-2xl font-black text-slate-900">$0</span>
         </div>
+
+        <p class="text-[11px] text-slate-500 text-center">
+          送出訂單即代表同意本店之
+          <button type="button" onclick="openPolicyModal()" class="text-blue-600 hover:text-blue-800 font-bold underline underline-offset-2">
+            退換貨及退款政策
+          </button>
+        </p>
         <button id="submitOrderBtn" onclick="submitOrderToGoogleSheet()" class="w-full bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-lg shadow-blue-600/25 transition active:scale-95 flex items-center justify-center gap-2">
           <span>確認送出訂單（自動扣減庫存）</span>
         </button>
@@ -3580,5 +3607,75 @@
       syncFromGoogleSheet(false, true);
     });
   </script>
+<!-- ===================================================================== -->
+<!-- 退換貨及退款政策 完整區塊 (直接貼在 </body> 正上方即可使用)               -->
+<!-- ===================================================================== -->
+<div id="policyModal" onclick="closePolicyModal()" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+  <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 animate-fade-up flex flex-col max-h-[85vh]">
+    <div class="bg-pbes-navy text-white px-6 py-4 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2.5">
+        <span class="text-amber-400 text-lg">📋</span>
+        <h3 class="text-base sm:text-lg font-black">退換貨及退款政策</h3>
+      </div>
+      <button type="button" onclick="closePolicyModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition" title="關閉視窗">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+      <p class="font-bold text-slate-900">感謝閣下惠顧 PBES (Professional Bowling Equipment Supply)。為保障雙方權益，所有訂單均適用以下退換貨及退款條款：</p>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-1.5">
+        <h4 class="font-black text-amber-900">1. 已鑽孔保齡球及客製化服務</h4>
+        <p class="text-amber-800">所有<strong>已完成鑽孔、度手加工或客製化施工</strong>之保齡球、活動式拇指 (Outer / Inner) 及鑽孔服務費用，均屬於個人專屬訂製品，除出廠品質問題外，<strong>恕不接受退貨或退款</strong>。</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <h4 class="font-black text-slate-900">2. 未鑽孔新球、保齡球鞋及器材</h4>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>如商品尚未鑽孔、未經使用、無損毀，且保留完整原裝包裝、配件及單據，可於取貨或收貨後 <strong>7 天內</strong>聯絡本店申請更換同價或補差價之商品。</li>
+          <li><strong>Clearance 清貨優惠專區</strong>之商品、貼身護具、膠帶及消耗性用品（如手指膠套、護手貼等），售出後恕不退換。</li>
+        </ul>
+      </div>
+
+      <div class="space-y-1.5">
+        <h4 class="font-black text-slate-900">3. 品質問題與出廠瑕疵</h4>
+        <p>若收到之商品存在明顯出廠瑕疵或寄錯型號／尺碼／磅數，請於收貨後 <strong>48 小時內</strong>拍下照片並透過 WhatsApp 聯絡本店，經核實後我們將免費安排更換或全額退款。</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <h4 class="font-black text-slate-900">4. Storm Bowling Club 現金券折抵訂單</h4>
+        <p>如訂單已使用 <strong>Storm Bowling Club 球會電子現金券</strong> 折抵，而因缺貨或品質問題需取消退款，已折抵之現金券金額將以原方式退回至會員帳戶，餘額則以原付款方式（FPS / Alipay / WeChat Pay / 現金）退回。</p>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100 text-xs text-slate-500">
+        如有任何疑問，歡迎透過 WhatsApp <a href="https://wa.me/85254084120" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-bold underline">+852 54084120</a> 與我們聯絡。PBES 保留最終決定權。
+      </div>
+    </div>
+
+    <div class="bg-slate-50 border-t border-slate-200 px-6 py-3.5 flex justify-end shrink-0">
+      <button type="button" onclick="closePolicyModal()" class="bg-pbes-navy hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl transition">
+        我已閱讀並明白
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openPolicyModal() {
+    const modal = document.getElementById('policyModal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+  function closePolicyModal() {
+    const modal = document.getElementById('policyModal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+</script>
 </body>
 </html>
