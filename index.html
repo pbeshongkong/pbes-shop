@@ -1139,6 +1139,61 @@
               </div>
             </div>
 
+		<!-- 取貨 / 配送方式選擇 -->
+            <div class="pt-1">
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-xs font-bold text-slate-700">取貨 / 配送方式 <span class="text-red-500">*</span></label>
+                <button
+                  type="button"
+                  onclick="openShippingPolicyModal()"
+                  class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-800 underline underline-offset-2 transition"
+                >
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  <span>寄貨細則</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onclick="selectDeliveryMethod('門市自取')"
+                  data-delivery="門市自取"
+                  class="delivery-btn flex items-center gap-2 p-2.5 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-slate-900 font-extrabold text-xs transition text-left"
+                >
+                  <span class="text-base shrink-0">🏪</span>
+                  <div>
+                    <div>門市自取</div>
+                    <div class="text-[10px] font-semibold text-slate-500">富豪花園商場</div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="selectDeliveryMethod('自家配送服務')"
+                  data-delivery="自家配送服務"
+                  class="delivery-btn flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-slate-800 font-extrabold text-xs transition text-left"
+                >
+                  <span class="text-base shrink-0">🚚</span>
+                  <div>
+                    <div>自家配送服務</div>
+                    <div class="text-[10px] font-semibold text-slate-500">專人配送上門</div>
+                  </div>
+                </button>
+              </div>
+
+              <!-- 選擇「自家配送服務」時自動展開的地址輸入框 -->
+              <div id="deliveryAddressBox" class="hidden mt-2.5">
+                <label class="block text-xs font-bold text-slate-700 mb-1">配送地址 <span class="text-red-500">*</span></label>
+                <textarea
+                  id="deliveryAddressInput"
+                  rows="2"
+                  placeholder="請填寫完整送貨地址（如屋苑 / 大廈名稱、座數、樓層及室號，送貨前將透過 WhatsApp 確認）"
+                  class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                ></textarea>
+              </div>
+            </div>
+
             <div class="pt-1">
               <label class="block text-xs font-bold text-slate-700 mb-2">付款方式（餘額支付） <span class="text-red-500">*</span></label>
               <div id="paymentMethodGrid" class="grid grid-cols-2 gap-2.5">
@@ -1433,6 +1488,7 @@
     let selectedDrilling = 'none';
     let selectedGripBrand = 'Turbo Classic 手指膠套';
     let selectedPaymentMethod = '轉數快';
+    let selectedDeliveryMethod = '門市自取';
 
     let cart = [];
 
@@ -3010,6 +3066,58 @@
       updateCartUI();
     }
 
+    function selectDeliveryMethod(method) {
+      selectedDeliveryMethod = method;
+      document.querySelectorAll('.delivery-btn').forEach(btn => {
+        if (btn.getAttribute('data-delivery') === method) {
+          btn.className = 'delivery-btn flex items-center gap-2 p-2.5 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-slate-900 font-extrabold text-xs transition text-left';
+        } else {
+          btn.className = 'delivery-btn flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-slate-800 font-extrabold text-xs transition text-left';
+        }
+      });
+
+      const addrBox = document.getElementById('deliveryAddressBox');
+      if (method === '自家配送服務') {
+        if (addrBox) addrBox.classList.remove('hidden');
+        openDeliveryAddressModal();
+      } else {
+        if (addrBox) addrBox.classList.add('hidden');
+      }
+    }
+
+    function openDeliveryAddressModal() {
+      const modal = document.getElementById('deliveryAddressModal');
+      const modalInput = document.getElementById('modalDeliveryAddressInput');
+      const cartInput = document.getElementById('deliveryAddressInput');
+      if (!modal) return;
+      if (modalInput && cartInput) {
+        modalInput.value = cartInput.value;
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (modalInput) setTimeout(() => modalInput.focus(), 100);
+    }
+
+    function closeDeliveryAddressModal() {
+      const modal = document.getElementById('deliveryAddressModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmDeliveryAddressModal() {
+      const modalInput = document.getElementById('modalDeliveryAddressInput');
+      const cartInput = document.getElementById('deliveryAddressInput');
+      const addr = modalInput ? modalInput.value.trim() : '';
+      if (!addr) {
+        showToast('請先填寫完整送貨地址！', true);
+        return;
+      }
+      if (cartInput) cartInput.value = addr;
+      closeDeliveryAddressModal();
+      showToast('已儲存配送地址！');
+    }
+
     function selectPaymentMethod(method) {
       selectedPaymentMethod = method;
       if ((method === 'Alipay' || method === 'WeChat Pay') && latestPaymentQrSource) {
@@ -3029,7 +3137,20 @@
 
       const customerName = document.getElementById('custName').value.trim();
       const customerPhone = document.getElementById('custPhone').value.trim();
-      const customerNote = document.getElementById('custNote').value.trim();
+      const rawCustomerNote = document.getElementById('custNote').value.trim();
+      const deliveryAddress = document.getElementById('deliveryAddressInput')
+        ? document.getElementById('deliveryAddressInput').value.trim()
+        : '';
+
+      if (selectedDeliveryMethod === '自家配送服務' && !deliveryAddress) {
+        showToast('選擇自家配送服務時，請填寫完整配送地址！', true);
+        return;
+      }
+
+      const deliveryTag = selectedDeliveryMethod === '自家配送服務'
+        ? `[配送方式: 自家配送 | 地址: ${deliveryAddress}]`
+        : `[配送方式: 門市自取]`;
+      const customerNote = rawCustomerNote ? `${deliveryTag} ${rawCustomerNote}` : deliveryTag;
 
       if (!customerName || !customerPhone) {
         showToast('請填寫聯絡人姓名及聯絡電話！', true);
@@ -3677,5 +3798,98 @@
     modal.classList.remove('flex');
   }
 </script>
+
+<!-- ===================================================================== -->
+<!-- 寄貨細則彈出視窗 (Shipping & Delivery Policy Modal)                     -->
+<!-- ===================================================================== -->
+<div id="shippingPolicyModal" onclick="closeShippingPolicyModal()" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+  <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 animate-fade-up flex flex-col max-h-[85vh]">
+    <div class="bg-pbes-navy text-white px-6 py-4 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2.5">
+        <span class="text-sky-400 text-lg">🚚</span>
+        <h3 class="text-base sm:text-lg font-black">寄貨細則</h3>
+      </div>
+      <button type="button" onclick="closeShippingPolicyModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition" title="關閉視窗">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+      <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-1">
+        <h4 class="font-black text-sky-900">一、送貨及自家配送安排</h4>
+        <p class="text-sky-800">本店提供自家專人配送服務，確保沉重的保齡球器材安全、準時送到您手上。</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <h4 class="font-black text-slate-900">1. 配送時間與預約</h4>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>確認訂單及收款後，一般於 <strong>1 至 3 個工作天</strong>內安排送貨（如訂單包含保齡球鑽孔／開窿服務，則需額外 <strong>2 至 4 個工作天</strong>進行加工，完成後隨即安排配送）。</li>
+          <li>送貨前，我們的配送團隊會透過 WhatsApp 或電話與您確認具體送貨日期及時間段。</li>
+        </ul>
+      </div>
+
+      <div class="space-y-1.5">
+        <h4 class="font-black text-slate-900">2. 運費與免運費優惠</h4>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>單一訂單購物滿 <strong>HK$800</strong>，即可享免費自家配送服務。</li>
+          <li>訂單金額未滿上述門檻，將收取 <strong>HK$50 - 80</strong> 運費（或可選擇於指定保齡球館／門市免費自取，詳情請向客服查詢）。</li>
+        </ul>
+      </div>
+
+      <div class="space-y-1.5">
+        <h4 class="font-black text-slate-900">3. 配送範圍及附加費</h4>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>服務覆蓋香港島、九龍及新界大部分地區。</li>
+          <li>偏遠地區（如東涌、馬灣、愉景灣、離島及禁區等）或需收取額外偏遠地區附加費，下單前請先向客服查詢。</li>
+          <li>如送貨地址沒有升降機直達（如唐樓或村屋），送貨員只會於地面交收；如需上樓搬運，每層或需收取附加費（建議提前通知客服安排）。</li>
+        </ul>
+      </div>
+
+      <div class="space-y-1.5">
+        <h4 class="font-black text-slate-900">4. 交收及改期須知</h4>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>送貨員到達前約 15–30 分鐘會致電通知。請確保收件人於約定時間內保持電話暢通。</li>
+          <li>如需更改送貨時間，請最少於原定送貨時間前 <strong>4 小時 / 1 個工作天</strong>通知我們。</li>
+          <li>如因顧客原因（如無人應門、未能聯絡）導致配送失敗而需重新安排送貨，本店將收取額外一次配送費用（<strong>HK$50 - 80</strong>）。</li>
+        </ul>
+      </div>
+
+      <div class="space-y-1.5">
+        <h4 class="font-black text-slate-900">5. 惡劣天氣安排</h4>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>如遇<strong>八號或以上烈風或暴風信號、黑色暴雨警告信號</strong>生效，當日之配送服務將會暫停，客服將盡快聯絡您重新預約送貨時間。</li>
+        </ul>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100 text-xs text-slate-500">
+        如有任何查詢，歡迎透過 WhatsApp <a href="https://wa.me/85254084120" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-bold underline">+852 54084120</a> 聯絡我們。
+      </div>
+    </div>
+
+    <div class="bg-slate-50 border-t border-slate-200 px-6 py-3.5 flex justify-end shrink-0">
+      <button type="button" onclick="closeShippingPolicyModal()" class="bg-pbes-navy hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl transition">
+        我已閱讀並明白
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openShippingPolicyModal() {
+    const modal = document.getElementById('shippingPolicyModal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+  function closeShippingPolicyModal() {
+    const modal = document.getElementById('shippingPolicyModal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+</script>
+
 </body>
 </html>
