@@ -1245,6 +1245,12 @@
             <span id="cartCouponDiscountAmount">-$0</span>
           </div>
         </div>
+	
+	<!-- 未滿 HK$800 運費提醒（選擇自家配送且未滿額時自動顯示） -->
+        <div id="shippingFeeWarning" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-amber-800 flex items-start gap-2">
+          <span class="shrink-0 text-sm leading-none">⚠️</span>
+          <span>購物未滿 <strong>HK$800</strong>，選擇自家配送服務需額外收取 <strong>HK$50 - $80</strong> 運費。</span>
+        </div>
 
         <div class="flex items-center justify-between">
           <span class="text-sm font-bold text-slate-600">實付應收總額 (HKD)</span>
@@ -3035,6 +3041,14 @@
 
       if (totalAmountEl) {
         totalAmountEl.textContent = `$${finalPayable.toLocaleString()}`;
+      }
+     const shippingWarningEl = document.getElementById('shippingFeeWarning');
+      if (shippingWarningEl) {
+        if (rawTotalAmount > 0 && rawTotalAmount < 800) {
+          shippingWarningEl.classList.remove('hidden');
+        } else {
+          shippingWarningEl.classList.add('hidden');
+        }
       }
     }
 
