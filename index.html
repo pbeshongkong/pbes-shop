@@ -1288,12 +1288,22 @@
           <span id="cartTotalAmount" class="text-2xl font-black text-slate-900">$0</span>
         </div>
 
-        <p class="text-[11px] text-slate-500 text-center">
-          <span data-i18n="cart.agreePrefix">送出訂單即代表同意本店之</span>
-          <button type="button" onclick="openPolicyModal()" class="text-blue-600 hover:text-blue-800 font-bold underline underline-offset-2" data-i18n="common.policyTitle">
-            退換貨及退款政策
-          </button>
-        </p>
+        <div id="termsConsentBox" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 space-y-2.5 text-left transition">
+          <p class="text-xs font-extrabold text-slate-700" data-i18n="terms.title">提交訂單前請先閱讀細則</p>
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="openPolicyModal()" class="text-blue-600 hover:text-blue-800 text-xs font-bold underline underline-offset-2 text-left" data-i18n="common.policyTitle">退換貨及退款政策</button>
+            <span id="termsPolicyStatus" class="text-[11px] font-bold shrink-0 text-amber-600">未閱讀</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="openShippingPolicyModal()" class="text-blue-600 hover:text-blue-800 text-xs font-bold underline underline-offset-2 text-left" data-i18n="common.shippingTitle">寄貨細則</button>
+            <span id="termsShippingStatus" class="text-[11px] font-bold shrink-0 text-amber-600">未閱讀</span>
+          </div>
+          <label id="termsAgreeLabel" class="flex items-start gap-2 pt-1 opacity-50 cursor-pointer">
+            <input id="termsAgreeCheckbox" type="checkbox" disabled onchange="updateTermsConsentUI()" class="mt-0.5 w-4 h-4 shrink-0 accent-blue-600" />
+            <span class="text-xs font-bold text-slate-700 leading-relaxed" data-i18n="terms.agree">我已閱讀並同意《退換貨及退款政策》及《寄貨細則》</span>
+          </label>
+          <p id="termsHint" class="text-[11px] text-slate-500" data-i18n="terms.hint">請先點開閱讀兩份細則，閱讀後才可剔選同意。</p>
+        </div>
         <button id="submitOrderBtn" onclick="submitOrderToGoogleSheet()" class="w-full bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-lg shadow-blue-600/25 transition active:scale-95 flex items-center justify-center gap-2">
           <span data-i18n="cart.submit">確認送出訂單（自動扣減庫存）</span>
         </button>
@@ -2368,6 +2378,56 @@
         "zh-Hant": "確認送出訂單（自動扣減庫存）",
         "zh-Hans": "确认送出订单（自动扣减库存）",
         "en": "Place order (stock deducted automatically)"
+      },
+      "terms.title": {
+        "zh-Hant": "提交訂單前請先閱讀細則",
+        "zh-Hans": "提交订单前请先阅读细则",
+        "en": "Please read the terms before placing your order"
+      },
+      "terms.notRead": {
+        "zh-Hant": "未閱讀",
+        "zh-Hans": "未阅读",
+        "en": "Not read"
+      },
+      "terms.hasRead": {
+        "zh-Hant": "✓ 已閱讀",
+        "zh-Hans": "✓ 已阅读",
+        "en": "✓ Read"
+      },
+      "terms.hint": {
+        "zh-Hant": "請先點開閱讀兩份細則，閱讀後才可剔選同意。",
+        "zh-Hans": "请先点开阅读两份细则，阅读后才可勾选同意。",
+        "en": "Please open and read both documents. You can tick the box after reading them."
+      },
+      "terms.agree": {
+        "zh-Hant": "我已閱讀並同意《退換貨及退款政策》及《寄貨細則》",
+        "zh-Hans": "我已阅读并同意《退换货及退款政策》及《寄货细则》",
+        "en": "I have read and agree to the Returns & Refund Policy and the Shipping & Delivery Terms"
+      },
+      "terms.scrollHint": {
+        "zh-Hant": "請捲動至底部閱讀完整細則",
+        "zh-Hans": "请滚动至底部阅读完整细则",
+        "en": "Please scroll to the bottom to finish reading"
+      },
+      "terms.scrollDone": {
+        "zh-Hant": "✓ 已閱讀完整細則",
+        "zh-Hans": "✓ 已阅读完整细则",
+        "en": "✓ Finished reading"
+      },
+      "toast.termsNotRead": {
+        "zh-Hant": "請先閱讀《退換貨及退款政策》及《寄貨細則》",
+        "zh-Hans": "请先阅读《退换货及退款政策》及《寄货细则》",
+        "en": "Please read the Returns & Refund Policy and the Shipping Terms first"
+      },
+      "toast.termsNotAgreed": {
+        "zh-Hant": "請剔選「我已閱讀並同意」後才可提交訂單",
+        "zh-Hans": "请勾选「我已阅读并同意」后才可提交订单",
+        "en": "Please tick \u201cI have read and agree\u201d before placing your order"
+      },
+      "toast.scrollToBottom": {
+        "zh-Hant": "請先捲動至底部閱讀完整細則",
+        "zh-Hans": "请先滚动至底部阅读完整细则",
+        "en": "Please scroll to the bottom to finish reading first"
       },
       "cart.emptyTitle": {
         "zh-Hant": "購物車目前是空的",
@@ -3767,6 +3827,80 @@
       renderOrderReceipt();
       renderBookingReceipt();
       renderLightboxTitle();
+      if (typeof updateTermsConsentUI === 'function') updateTermsConsentUI();
+    }
+
+    // =========================================================================
+    // 細則閱讀確認：必須點開閱讀退換貨政策及寄貨細則並剔選同意，才可提交訂單
+    // =========================================================================
+    const termsReadState = { policy: false, shipping: false };
+
+    function termsBothRead() {
+      return termsReadState.policy && termsReadState.shipping;
+    }
+
+    function updateTermsConsentUI() {
+      const checkbox = document.getElementById('termsAgreeCheckbox');
+      if (!checkbox) return;
+      const label = document.getElementById('termsAgreeLabel');
+      const hint = document.getElementById('termsHint');
+      const submitBtn = document.getElementById('submitOrderBtn');
+
+      [['termsPolicyStatus', termsReadState.policy], ['termsShippingStatus', termsReadState.shipping]].forEach(([id, read]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = read ? t('terms.hasRead') : t('terms.notRead');
+        el.className = 'text-[11px] font-bold shrink-0 ' + (read ? 'text-emerald-600' : 'text-amber-600');
+      });
+
+      const bothRead = termsBothRead();
+      checkbox.disabled = !bothRead;
+      if (!bothRead) checkbox.checked = false;
+      if (label) label.classList.toggle('opacity-50', !bothRead);
+      if (hint) hint.classList.toggle('hidden', bothRead);
+      if (submitBtn) submitBtn.classList.toggle('opacity-50', !(bothRead && checkbox.checked));
+
+    }
+
+    function markTermsRead(which) {
+      if (termsReadState[which]) return;
+      termsReadState[which] = true;
+      updateTermsConsentUI();
+    }
+
+    function onTermsModalOpen(which) {
+      // 點開細則即當已閱讀
+      markTermsRead(which);
+    }
+
+    function confirmPolicyRead() {
+      closePolicyModal();
+    }
+
+    function confirmShippingRead() {
+      closeShippingPolicyModal();
+    }
+
+    function validateTermsConsent() {
+      const box = document.getElementById('termsConsentBox');
+      const checkbox = document.getElementById('termsAgreeCheckbox');
+      const highlight = () => {
+        if (!box) return;
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        box.classList.add('ring-2', 'ring-amber-400', 'border-amber-400');
+        setTimeout(() => box.classList.remove('ring-2', 'ring-amber-400', 'border-amber-400'), 1800);
+      };
+      if (!termsBothRead()) {
+        showToast(t('toast.termsNotRead'), true);
+        highlight();
+        return false;
+      }
+      if (!checkbox || !checkbox.checked) {
+        showToast(t('toast.termsNotAgreed'), true);
+        highlight();
+        return false;
+      }
+      return true;
     }
 
 
@@ -5488,6 +5622,7 @@
 
     async function submitOrderToGoogleSheet() {
       if (cart.length === 0) return;
+      if (!validateTermsConsent()) return;
 
       const customerName = document.getElementById('custName').value.trim();
       const customerPhone = document.getElementById('custPhone').value.trim();
@@ -5629,6 +5764,9 @@
         }
 
         cart = [];
+        const termsCheckbox = document.getElementById('termsAgreeCheckbox');
+        if (termsCheckbox) termsCheckbox.checked = false;
+        updateTermsConsentUI();
         resetClubCouponState();
         updateCartUI();
         showToast(t('toast.orderSubmitted', { id: orderId }));
@@ -6073,7 +6211,7 @@
       </button>
     </div>
 
-    <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+    <div id="policyScrollBody" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
       <p class="font-bold text-slate-900" data-i18n="policy.intro">感謝閣下惠顧 PBES (Professional Bowling Equipment Supply)。為保障雙方權益，所有訂單均適用以下退換貨及退款條款：</p>
 
       <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-1.5">
@@ -6105,7 +6243,7 @@
     </div>
 
     <div class="bg-slate-50 border-t border-slate-200 px-6 py-3.5 flex justify-end shrink-0">
-      <button type="button" onclick="closePolicyModal()" class="bg-pbes-navy hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl transition" data-i18n="common.readUnderstand">
+      <button type="button" onclick="confirmPolicyRead()" class="bg-pbes-navy hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl transition" data-i18n="common.readUnderstand">
         我已閱讀並明白
       </button>
     </div>
@@ -6118,6 +6256,7 @@
     if (!modal) return;
     modal.classList.remove('hidden');
     modal.classList.add('flex');
+    if (typeof onTermsModalOpen === 'function') onTermsModalOpen('policy');
   }
   function closePolicyModal() {
     const modal = document.getElementById('policyModal');
@@ -6144,7 +6283,7 @@
       </button>
     </div>
 
-    <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+    <div id="shippingScrollBody" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
       <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-1">
         <h4 class="font-black text-sky-900" data-i18n="shipping.introTitle">一、送貨及自家配送安排</h4>
         <p class="text-sky-800" data-i18n="shipping.introBody">本店提供自家專人配送服務，確保沉重的保齡球器材安全、準時送到您手上。</p>
@@ -6197,7 +6336,7 @@
     </div>
 
     <div class="bg-slate-50 border-t border-slate-200 px-6 py-3.5 flex justify-end shrink-0">
-      <button type="button" onclick="closeShippingPolicyModal()" class="bg-pbes-navy hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl transition" data-i18n="common.readUnderstand">
+      <button type="button" onclick="confirmShippingRead()" class="bg-pbes-navy hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl transition" data-i18n="common.readUnderstand">
         我已閱讀並明白
       </button>
     </div>
@@ -6210,6 +6349,7 @@
     if (!modal) return;
     modal.classList.remove('hidden');
     modal.classList.add('flex');
+    if (typeof onTermsModalOpen === 'function') onTermsModalOpen('shipping');
   }
   function closeShippingPolicyModal() {
     const modal = document.getElementById('shippingPolicyModal');
