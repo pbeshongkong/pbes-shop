@@ -402,6 +402,7 @@
             <option value="default" data-i18n="filter.sortDefault">排序：預設順序</option>
             <option value="asc" data-i18n="filter.sortAsc">價格：由低至高 ($ → $$$)</option>
             <option value="desc" data-i18n="filter.sortDesc">價格：由高至低 ($$$ → $)</option>
+            <option value="newest" data-i18n="filter.sortNewest">排序：最新上架</option>
           </select>
 
           <!-- In-Stock Only Checkbox -->
@@ -1684,6 +1685,11 @@
         "zh-Hans": "价格：由高至低 ($$$ → $)",
         "en": "Price: High to low ($$$ → $)"
       },
+      "filter.sortNewest": {
+        "zh-Hant": "排序：最新上架",
+        "zh-Hans": "排序：最新上架",
+        "en": "Sort: Newest first"
+      },
       "filter.inStockOnly": {
         "zh-Hant": "只顯示有現貨",
         "zh-Hans": "只显示有现货",
@@ -2450,9 +2456,9 @@
         "en": "Part"
       },
       "cart.stockLimit": {
-        "zh-Hant": "「{name} ({option})」已達現貨上限 ({count})！",
-        "zh-Hans": "“{name} ({option})”已达现货上限 ({count})！",
-        "en": "“{name} ({option})” has reached the in-stock limit ({count})."
+        "zh-Hant": "「{name} ({option})」已達現貨上限！",
+        "zh-Hans": "“{name} ({option})”已达现货上限！",
+        "en": "“{name} ({option})” has reached the in-stock limit."
       },
       "cart.spec": {
         "zh-Hant": "規格",
@@ -2875,14 +2881,24 @@
         "en": ""
       },
       "product.soldOut": {
-        "zh-Hant": "售罄",
+        "zh-Hant": "沽清",
         "zh-Hans": "售罄",
-        "en": "Sold out"
+        "en": "Sold Out"
       },
-      "product.inStockCount": {
-        "zh-Hant": "現貨 {count}{unit}",
-        "zh-Hans": "现货 {count}{unit}",
-        "en": "In stock: {count}"
+      "product.stockPlenty": {
+        "zh-Hant": "充裕",
+        "zh-Hans": "充裕",
+        "en": "In Stock"
+      },
+      "product.stockLow": {
+        "zh-Hant": "少量",
+        "zh-Hans": "少量",
+        "en": "Low Stock"
+      },
+      "product.stockStatusHint": {
+        "zh-Hant": "庫存狀態：{status}",
+        "zh-Hans": "库存状态：{status}",
+        "en": "Stock: {status}"
       },
       "product.noDrilling": {
         "zh-Hant": "不包鑽工",
@@ -2925,9 +2941,9 @@
         "en": "1. Select option (live stock)"
       },
       "product.remaining": {
-        "zh-Hant": "餘 {count}",
-        "zh-Hans": "余 {count}",
-        "en": "{count} left"
+        "zh-Hant": "{status}",
+        "zh-Hans": "{status}",
+        "en": "{status}"
       },
       "product.noQtyAvailable": {
         "zh-Hant": "此規格目前無可加購庫存",
@@ -2935,9 +2951,9 @@
         "en": "This option is currently out of stock"
       },
       "product.maxQty": {
-        "zh-Hant": "此規格可加購上限：{count} {unit}",
-        "zh-Hans": "此规格可加购上限：{count} {unit}",
-        "en": "Maximum for this option: {count}"
+        "zh-Hant": "庫存狀態：{status}",
+        "zh-Hans": "库存状态：{status}",
+        "en": "Stock: {status}"
       },
       "product.inStockOption": {
         "zh-Hant": "現貨",
@@ -4412,6 +4428,7 @@
           price: Number(p.price || 0),
           imageUrl: String(p.imageUrl || ''),
           rowOrder: Number(p.rowOrder || (idx + 1)),
+          uploadedAt: p.uploadedAt ? String(p.uploadedAt) : '',
           stock: stockObj
         };
       });
@@ -4576,6 +4593,25 @@
       return keys.reduce((sum, k) => sum + (Number(item.stock[k]) || 0), 0);
     }
 
+    // 庫存只顯示狀態，唔顯示數量：>=15 充裕 / 1-14 少量 / 0 沽清
+    function getStockStatus(qty) {
+      const n = Number(qty) || 0;
+      if (n >= 15) return { key: 'product.stockPlenty', level: 'plenty' };
+      if (n > 0) return { key: 'product.stockLow', level: 'low' };
+      return { key: 'product.soldOut', level: 'out' };
+    }
+
+    function stockStatusLabel(qty) {
+      return t(getStockStatus(qty).key);
+    }
+
+    function stockStatusBadgeClass(qty) {
+      const level = getStockStatus(qty).level;
+      if (level === 'plenty') return 'text-emerald-700 bg-emerald-50 border-emerald-200';
+      if (level === 'low') return 'text-amber-700 bg-amber-50 border-amber-200';
+      return 'text-red-600 bg-red-50 border-red-200';
+    }
+
     function getCartReservedQty(itemId, optionKey) {
       return cart
         .filter(item => !item.isAddonOnly && item.id === itemId && item.weight === optionKey)
@@ -4738,6 +4774,21 @@
         filtered = [...filtered].sort((a, b) => a.price - b.price);
       } else if (priceSort === 'desc') {
         filtered = [...filtered].sort((a, b) => b.price - a.price);
+      } else if (priceSort === 'newest') {
+        // 最新上架：有「上架日期」嘅按日期新至舊；未填日期嘅排後面，
+        // 同組內以工作表行序倒序（後加嘅行當較新）。
+        const ts = (item) => {
+          const v = Date.parse(item.uploadedAt || '');
+          return Number.isNaN(v) ? null : v;
+        };
+        filtered = [...filtered].sort((a, b) => {
+          const ta = ts(a);
+          const tb = ts(b);
+          if (ta !== null && tb !== null && ta !== tb) return tb - ta;
+          if (ta !== null && tb === null) return -1;
+          if (ta === null && tb !== null) return 1;
+          return (Number(b.rowOrder) || 0) - (Number(a.rowOrder) || 0);
+        });
       }
 
       const prefixEl = document.getElementById('resultLabelPrefix');
@@ -4775,9 +4826,12 @@
               const qty = Number(item.stock[k]) || 0;
               const shortLabel = displayOptionLabel(k, isBall);
               if (qty > 0) {
-                return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(shortLabel)}:${qty}</span>`;
+                const badgeCls = getStockStatus(qty).level === 'plenty'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : 'bg-amber-50 text-amber-700 border-amber-200';
+                return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${badgeCls}">${escapeHtml(shortLabel)} · ${escapeHtml(stockStatusLabel(qty))}</span>`;
               }
-              return `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 line-through">${escapeHtml(shortLabel)}</span>`;
+              return `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-400"><span class="line-through">${escapeHtml(shortLabel)}</span> · ${escapeHtml(stockStatusLabel(0))}</span>`;
             }).join('')
           : `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-400">${escapeHtml(t('product.noSizesInStock'))}</span>`;
 
@@ -4805,11 +4859,7 @@
                 <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg truncate max-w-[65%] ${typeBadgeBg}">
                   ${escapeHtml(displaySeries(item.series))}
                 </span>
-                ${
-                  isSoldOut
-                    ? `<span class="text-[10px] sm:text-[11px] font-extrabold text-red-600 bg-red-50 border border-red-200 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">${escapeHtml(t('product.soldOut'))}</span>`
-                    : `<span class="text-[10px] sm:text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">${escapeHtml(t('product.inStockCount', { count: totalStock, unit: unitWord }))}</span>`
-                }
+                <span class="text-[10px] sm:text-[11px] font-extrabold border px-1.5 sm:px-2 py-0.5 rounded-full shrink-0 ${stockStatusBadgeClass(totalStock)}">${escapeHtml(stockStatusLabel(totalStock))}</span>
               </div>
 
               <div onclick="openCustomModal('${item.id}')" class="cursor-pointer py-2.5 sm:py-3 px-2 rounded-xl bg-gradient-to-b from-slate-50 to-slate-100/70 border border-slate-100 mb-3 sm:mb-3.5 flex items-center justify-center min-h-[112px] sm:min-h-[132px]">
@@ -4967,7 +5017,7 @@
             }"
           >
             <span class="text-xs sm:text-sm font-black">${escapeHtml(displayOptionLabel(w))}</span>
-            <span class="text-[10px] font-bold mt-0.5 ${isSelected ? 'text-sky-100' : 'text-emerald-600'}">${escapeHtml(t('product.remaining', { count: available }))}</span>
+            <span class="text-[10px] font-bold mt-0.5 ${isSelected ? 'text-sky-100' : getStockStatus(available).level === 'plenty' ? 'text-emerald-600' : 'text-amber-600'}">${escapeHtml(t('product.remaining', { status: stockStatusLabel(available) }))}</span>
           </button>
         `;
       }).join('');
@@ -4983,7 +5033,7 @@
         if (modalQty < 1) modalQty = 1;
         if (modalQty > currentAvailable) modalQty = currentAvailable;
         document.getElementById('modalQtyDisplay').textContent = String(modalQty);
-        limitHint.textContent = t('product.maxQty', { count: currentAvailable, unit: unitWord });
+        limitHint.textContent = t('product.maxQty', { status: stockStatusLabel(currentAvailable) });
         addBtn.disabled = false;
         addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
       }
